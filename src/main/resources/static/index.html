@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KCB AI Financial Assistant</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #003D4C; /* KCB Blue */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px 40px;
+            border-radius: 16px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            color: #003D4C;
+            text-align: center;
+        }
+
+        h2 {
+            color: #84BD00;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+            color: #003D4C;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            background-color: #84BD00; /* KCB Green */
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 20px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #6a9f00;
+        }
+
+        #response {
+            margin-top: 30px;
+            background-color: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            color: #003D4C;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1> KCB AI Financial Advisor</h1>
+
+    <h2>Structured Form Input</h2>
+    <form id="formSection">
+        <label for="age">Age:</label>
+        <input type="number" id="age">
+
+        <label for="goal">Financial Goal:</label>
+        <input type="text" id="goal">
+
+        <label for="investment">Monthly Investment (KES):</label>
+        <input type="number" id="investment">
+
+        <label for="formMessage">Optional Follow-up Question:</label>
+        <textarea id="formMessage" rows="3"></textarea>
+    </form>
+
+    <h2>OR Unstructured Chat Input</h2>
+    <textarea id="chatMessage" rows="4" placeholder="E.g., I'm 25 and want to save for a car, what do I do?"></textarea>
+
+    <button onclick="submitQuery()">Ask Tundo</button>
+
+    <div id="response"></div>
+</div>
+
+<script>
+    console.log("✅ Script is running");
+    async function submitQuery() {
+        const age = document.getElementById("age").value;
+        const goal = document.getElementById("goal").value;
+        const investment = document.getElementById("investment").value;
+        const formMessage = document.getElementById("formMessage").value;
+        const chatMessage = document.getElementById("chatMessage").value;
+        const resBox = document.getElementById("response");
+
+        resBox.textContent = "Thinking...";
+
+        const useForm = age && goal && investment;
+
+        const payload = {
+            userId: "test-user-001",
+            age: useForm ? parseInt(age) : 0,
+            goal: useForm ? goal : null,
+            investmentAmount: useForm ? parseFloat(investment) : 0,
+            message: useForm ? formMessage : chatMessage,
+            freeTextQuery: useForm ? formMessage : null
+        };
+
+        try {
+            const response = await fetch("http://localhost:8080/api/chat/query", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const answer = result.response?.[0]?.answer || "No answer returned.";
+            resBox.textContent = answer;
+
+        } catch (err) {
+            resBox.textContent = "Error: " + err.message;
+        }
+    }
+</script>
+
+</body>
+</html>

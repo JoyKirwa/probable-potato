@@ -1,0 +1,7 @@
+POST http://localhost:8080/api/chat/query
+Content-Type: application/json
+
+{
+  "userId": "user123",
+  "message": "How can I save money?"
+}
